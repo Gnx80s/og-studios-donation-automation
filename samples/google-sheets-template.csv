@@ -1,0 +1,2 @@
+ID,Full Name,Email,Phone Number,Amount,Date & Time,Discount Code,Status,Payment Reference,Channel,Country
+donor_001,Sample Donor,sample@example.com,+233000000000,GHS 50.00,"May 14, 2026 at 10:30 AM",OG-482-AF7,success,ref_sample_001,mobile_money,Ghana

@@ -1,0 +1,891 @@
+{
+  "name": "Integration Webhooks",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {
+        "hook": "YOUR_MAKE_WEBHOOK_ID",
+        "maxResults": 1
+      },
+      "mapper": {},
+      "metadata": {
+        "designer": {
+          "x": -588,
+          "y": -40
+        },
+        "restore": {
+          "parameters": {
+            "hook": "YOUR_MAKE_WEBHOOK_ID"
+          }
+        },
+        "parameters": [
+          {
+            "name": "hook",
+            "type": "hook:gateway-webhook",
+            "label": "Webhook",
+            "required": true
+          },
+          {
+            "name": "maxResults",
+            "type": "number",
+            "label": "Maximum number of results"
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "module": "util:SetVariable2",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "name": "discount_code",
+        "scope": "roundtrip",
+        "value": "OG-{{floor(rand * 900) + 100}}-{{upper(substring(md5(now); 0; 2))}}{{floor(rand * 10)}}"
+      },
+      "metadata": {
+        "designer": {
+          "x": -317,
+          "y": -35
+        },
+        "restore": {
+          "expect": {
+            "scope": {
+              "label": "One cycle"
+            }
+          }
+        },
+        "expect": [
+          {
+            "name": "name",
+            "type": "text",
+            "label": "Variable name",
+            "required": true
+          },
+          {
+            "name": "scope",
+            "type": "select",
+            "label": "Variable lifetime",
+            "required": true,
+            "validate": {
+              "enum": [
+                "roundtrip",
+                "execution"
+              ]
+            }
+          },
+          {
+            "name": "value",
+            "type": "any",
+            "label": "Variable value"
+          }
+        ],
+        "interface": [
+          {
+            "name": "discount_code",
+            "type": "any",
+            "label": "discount_code"
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "module": "google-sheets:addRow",
+      "version": 2,
+      "parameters": {
+        "__IMTCONN__": "YOUR_MAKE_CONNECTION_ID"
+      },
+      "mapper": {
+        "from": "drive",
+        "mode": "select",
+        "values": {
+          "0": "{{1.data.customer.id}}",
+          "1": "{{1.data.customer.first_name}} {{1.data.customer.last_name}}",
+          "2": "{{1.data.customer.email}}",
+          "3": "{{1.data.customer.phone}}",
+          "4": "GHS {{formatNumber(1.data.amount / 100; 2; \".\"; \",\")}}",
+          "5": "{{formatDate(1.data.paidAt; \"MMMM D, YYYY [at] h:mm A\")}}",
+          "6": "{{2.discount_code}}",
+          "7": "{{1.data.status}}",
+          "8": "{{1.data.reference}}",
+          "9": "{{1.data.channel}}",
+          "10": "{{1.data.authorization.country_code}}"
+        },
+        "sheetId": "Sheet1",
+        "spreadsheetId": "/YOUR_GOOGLE_SHEET_ID_OR_PATH",
+        "includesHeaders": true,
+        "insertDataOption": "INSERT_ROWS",
+        "useColumnHeaders": false,
+        "valueInputOption": "USER_ENTERED",
+        "insertUnformatted": false
+      },
+      "metadata": {
+        "designer": {
+          "x": -49,
+          "y": -31
+        },
+        "restore": {
+          "expect": {
+            "from": {
+              "label": "My Drive"
+            },
+            "mode": {
+              "label": "Search by path"
+            },
+            "sheetId": {
+              "label": "Sheet1"
+            },
+            "spreadsheetId": "/YOUR_GOOGLE_SHEET_ID_OR_PATH",
+            "includesHeaders": {
+              "label": "Yes"
+            },
+            "insertDataOption": {
+              "mode": "chose",
+              "label": "Insert rows"
+            },
+            "useColumnHeaders": {
+              "label": "No",
+              "nested": [
+                {
+                  "name": "values",
+                  "spec": [
+                    {
+                      "name": "0",
+                      "type": "text",
+                      "label": "ID (A)"
+                    },
+                    {
+                      "name": "1",
+                      "type": "text",
+                      "label": "Full Name (B)"
+                    },
+                    {
+                      "name": "2",
+                      "type": "text",
+                      "label": "Email (C)"
+                    },
+                    {
+                      "name": "3",
+                      "type": "text",
+                      "label": "Phone Number (D)"
+                    },
+                    {
+                      "name": "4",
+                      "type": "text",
+                      "label": "Amount (E)"
+                    },
+                    {
+                      "name": "5",
+                      "type": "text",
+                      "label": "Date & Time (F)"
+                    },
+                    {
+                      "name": "6",
+                      "type": "text",
+                      "label": "Discount Code (G)"
+                    },
+                    {
+                      "name": "7",
+                      "type": "text",
+                      "label": "Status (H)"
+                    },
+                    {
+                      "name": "8",
+                      "type": "text",
+                      "label": "Payment Reference (I)"
+                    },
+                    {
+                      "name": "9",
+                      "type": "text",
+                      "label": "Channel (J)"
+                    },
+                    {
+                      "name": "10",
+                      "type": "text",
+                      "label": "Country (K)"
+                    },
+                    {
+                      "name": "11",
+                      "type": "text",
+                      "label": "(L)"
+                    },
+                    {
+                      "name": "12",
+                      "type": "text",
+                      "label": "(M)"
+                    },
+                    {
+                      "name": "13",
+                      "type": "text",
+                      "label": "(N)"
+                    },
+                    {
+                      "name": "14",
+                      "type": "text",
+                      "label": "(O)"
+                    },
+                    {
+                      "name": "15",
+                      "type": "text",
+                      "label": "(P)"
+                    },
+                    {
+                      "name": "16",
+                      "type": "text",
+                      "label": "(Q)"
+                    },
+                    {
+                      "name": "17",
+                      "type": "text",
+                      "label": "(R)"
+                    },
+                    {
+                      "name": "18",
+                      "type": "text",
+                      "label": "(S)"
+                    },
+                    {
+                      "name": "19",
+                      "type": "text",
+                      "label": "(T)"
+                    },
+                    {
+                      "name": "20",
+                      "type": "text",
+                      "label": "(U)"
+                    },
+                    {
+                      "name": "21",
+                      "type": "text",
+                      "label": "(V)"
+                    },
+                    {
+                      "name": "22",
+                      "type": "text",
+                      "label": "(W)"
+                    },
+                    {
+                      "name": "23",
+                      "type": "text",
+                      "label": "(X)"
+                    },
+                    {
+                      "name": "24",
+                      "type": "text",
+                      "label": "(Y)"
+                    },
+                    {
+                      "name": "25",
+                      "type": "text",
+                      "label": "(Z)"
+                    },
+                    {
+                      "name": "26",
+                      "type": "text",
+                      "label": "(AA)"
+                    }
+                  ],
+                  "type": "collection",
+                  "label": "Values in columns",
+                  "metadata": [
+                    [
+                      [
+                        "ID",
+                        "Full Name",
+                        "Email",
+                        "Phone Number",
+                        "Amount",
+                        "Date & Time",
+                        "Discount Code",
+                        "Status",
+                        "Payment Reference",
+                        "Channel",
+                        "Country"
+                      ]
+                    ]
+                  ]
+                }
+              ]
+            },
+            "valueInputOption": {
+              "mode": "chose",
+              "label": "User entered"
+            },
+            "insertUnformatted": {
+              "mode": "chose"
+            }
+          },
+          "parameters": {
+            "__IMTCONN__": "YOUR_MAKE_CONNECTION_ID"
+          }
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:google",
+            "label": "Connection",
+            "required": true
+          }
+        ],
+        "expect": [
+          {
+            "name": "mode",
+            "type": "select",
+            "label": "Search Method",
+            "required": true,
+            "validate": {
+              "enum": [
+                "select",
+                "fromAll",
+                "map"
+              ]
+            }
+          },
+          {
+            "name": "insertUnformatted",
+            "type": "boolean",
+            "label": "Unformatted",
+            "required": true
+          },
+          {
+            "name": "valueInputOption",
+            "type": "select",
+            "label": "Value input option",
+            "required": true,
+            "validate": {
+              "enum": [
+                "USER_ENTERED",
+                "RAW"
+              ]
+            }
+          },
+          {
+            "name": "insertDataOption",
+            "type": "select",
+            "label": "Insert data option",
+            "validate": {
+              "enum": [
+                "INSERT_ROWS",
+                "OVERWRITE"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "type": "select",
+            "label": "Drive",
+            "required": true,
+            "validate": {
+              "enum": [
+                "drive",
+                "share",
+                "team"
+              ]
+            }
+          },
+          {
+            "name": "spreadsheetId",
+            "type": "file",
+            "label": "Spreadsheet Name",
+            "required": true
+          },
+          {
+            "name": "sheetId",
+            "type": "select",
+            "label": "Sheet Name",
+            "required": true
+          },
+          {
+            "name": "includesHeaders",
+            "type": "select",
+            "label": "Table contains headers",
+            "required": true,
+            "validate": {
+              "enum": [
+                true,
+                false
+              ]
+            }
+          },
+          {
+            "name": "useColumnHeaders",
+            "type": "select",
+            "label": "Use column headers as IDs of the columns",
+            "required": true,
+            "validate": {
+              "enum": [
+                true,
+                false
+              ]
+            }
+          },
+          {
+            "name": "values",
+            "spec": [
+              {
+                "name": "0",
+                "type": "text",
+                "label": "ID (A)"
+              },
+              {
+                "name": "1",
+                "type": "text",
+                "label": "Full Name (B)"
+              },
+              {
+                "name": "2",
+                "type": "text",
+                "label": "Email (C)"
+              },
+              {
+                "name": "3",
+                "type": "text",
+                "label": "Phone Number (D)"
+              },
+              {
+                "name": "4",
+                "type": "text",
+                "label": "Amount (E)"
+              },
+              {
+                "name": "5",
+                "type": "text",
+                "label": "Date & Time (F)"
+              },
+              {
+                "name": "6",
+                "type": "text",
+                "label": "Discount Code (G)"
+              },
+              {
+                "name": "7",
+                "type": "text",
+                "label": "Status (H)"
+              },
+              {
+                "name": "8",
+                "type": "text",
+                "label": "Payment Reference (I)"
+              },
+              {
+                "name": "9",
+                "type": "text",
+                "label": "Channel (J)"
+              },
+              {
+                "name": "10",
+                "type": "text",
+              "label": "Country (K)"
+              },
+              {
+                "name": "11",
+                "type": "text",
+                "label": "(L)"
+              },
+              {
+                "name": "12",
+                "type": "text",
+                "label": "(M)"
+              },
+              {
+                "name": "13",
+                "type": "text",
+                "label": "(N)"
+              },
+              {
+                "name": "14",
+                "type": "text",
+                "label": "(O)"
+              },
+              {
+                "name": "15",
+                "type": "text",
+                "label": "(P)"
+              },
+              {
+                "name": "16",
+                "type": "text",
+                "label": "(Q)"
+              },
+              {
+                "name": "17",
+                "type": "text",
+                "label": "(R)"
+              },
+              {
+                "name": "18",
+                "type": "text",
+                "label": "(S)"
+              },
+              {
+                "name": "19",
+                "type": "text",
+                "label": "(T)"
+              },
+              {
+                "name": "20",
+                "type": "text",
+                "label": "(U)"
+              },
+              {
+                "name": "21",
+                "type": "text",
+                "label": "(V)"
+              },
+              {
+                "name": "22",
+                "type": "text",
+                "label": "(W)"
+              },
+              {
+                "name": "23",
+                "type": "text",
+                "label": "(X)"
+              },
+              {
+                "name": "24",
+                "type": "text",
+                "label": "(Y)"
+              },
+              {
+                "name": "25",
+                "type": "text",
+                "label": "(Z)"
+              },
+              {
+                "name": "26",
+                "type": "text",
+                "label": "(AA)"
+              }
+            ],
+            "type": "collection",
+            "label": "Values in columns",
+            "metadata": [
+              [
+                [
+                  "ID",
+                  "Full Name",
+                  "Email",
+                  "Phone Number",
+                  "Amount",
+                  "Date & Time",
+                  "Discount Code",
+                  "Status",
+                  "Payment Reference",
+                  "Channel",
+                  "Country"
+                ]
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "module": "google-email:sendAnEmail",
+      "version": 4,
+      "parameters": {
+        "__IMTCONN__": "YOUR_MAKE_CONNECTION_ID"
+      },
+      "mapper": {
+        "to": [
+          "{{1.data.customer.email}}"
+        ],
+        "content": "<p>Hello {{1.data.customer.first_name}} {{1.data.customer.last_name}},</p>\n\n<p>Thank you for your generous donation of <strong>GHS {{formatNumber(1.data.amount / 100; 2; \".\"; \",\")}}</strong>.</p>\n\n<p>As a thank-you, here is your discount code for your first booking with OG Studios:</p>\n\n<p><strong style=\"color: #00b894; letter-spacing: 1px;\">{{2.discount_code}}</strong></p>\n\n<p>Transaction Reference: {{1.data.reference}}</p>\n<p>We appreciate your support.</p>\n<p>With gratitude,<br>OG Studios</p>\n",
+        "subject": "Thank you for your donation!",
+        "bodyType": "rawHtml"
+      },
+      "metadata": {
+        "designer": {
+          "x": 236,
+          "y": -34
+        },
+        "restore": {
+          "expect": {
+            "cc": {
+              "mode": "chose"
+            },
+            "to": {
+              "mode": "chose",
+              "items": [
+                null
+              ]
+            },
+            "bcc": {
+              "mode": "chose"
+            },
+            "from": {
+              "mode": "chose"
+            },
+            "bodyType": {
+              "label": "Raw HTML"
+            },
+            "attachments": {
+              "mode": "chose"
+            },
+            "emailHeaders": {
+              "mode": "chose"
+            }
+          },
+          "parameters": {
+            "__IMTCONN__": "YOUR_MAKE_CONNECTION_ID"
+          }
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:google-email",
+            "label": "Connection",
+            "required": true
+          }
+        ],
+        "expect": [
+          {
+            "name": "to",
+            "spec": {
+              "name": "value",
+              "type": "email",
+              "label": "Recipient email address",
+              "required": true,
+              "validate": true
+            },
+            "type": "array",
+            "label": "To",
+            "required": true
+          },
+          {
+            "name": "subject",
+            "type": "text",
+            "label": "Subject"
+          },
+          {
+            "name": "bodyType",
+            "type": "select",
+            "label": "Body type",
+            "required": true,
+            "validate": {
+              "enum": [
+                "rawHtml",
+                "collection"
+              ]
+            }
+          },
+          {
+            "name": "attachments",
+            "spec": {
+              "name": "value",
+              "spec": [
+                {
+                  "name": "filename",
+                  "type": "filename",
+                  "label": "File name",
+                  "required": true,
+                  "semantic": "file:name"
+                },
+                {
+                  "name": "data",
+                  "type": "buffer",
+                  "label": "Data",
+                  "required": true,
+                  "semantic": "file:data"
+                }
+              ],
+              "type": "collection",
+              "label": "Attachment"
+            },
+            "type": "array",
+            "label": "Attachments"
+          },
+          {
+            "name": "from",
+            "type": "select",
+            "label": "From"
+          },
+          {
+            "name": "cc",
+            "spec": {
+              "name": "value",
+              "type": "email",
+              "label": "Recipient email address"
+            },
+            "type": "array",
+            "label": "CC recipients"
+          },
+          {
+            "name": "bcc",
+            "spec": {
+              "name": "value",
+              "type": "email",
+              "label": "Recipient email address"
+            },
+            "type": "array",
+            "label": "BCC recipients"
+          },
+          {
+            "name": "emailHeaders",
+            "spec": {
+              "name": "value",
+              "spec": [
+                {
+                  "name": "key",
+                  "type": "text",
+                  "label": "Key",
+                  "required": true
+                },
+                {
+                  "name": "value",
+                  "type": "text",
+                  "label": "Value"
+                }
+              ],
+              "type": "collection",
+              "label": "Email header"
+            },
+            "type": "array",
+            "label": "Additional email headers"
+          },
+          {
+            "name": "content",
+            "type": "text",
+            "label": "Content"
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "module": "telegram:SendReplyMessage",
+      "version": 1,
+      "parameters": {
+        "__IMTCONN__": "YOUR_MAKE_CONNECTION_ID"
+      },
+      "mapper": {
+        "text": "New Donation Received!\n\nName: {{1.data.customer.first_name}} {{1.data.customer.last_name}}\n\nAmount: {{1.data.currency}} {{formatNumber(1.data.amount / 100; 2; \".\"; \",\")}}\n\nEmail: {{1.data.customer.email}}\n\nPhone: {{1.data.customer.phone}}\n\nReference: {{1.data.reference}}\n\nDonation Code: {{2.discount_code}}\n\nDate: {{formatDate(1.data.paidAt; \"MMMM D, YYYY [at] h:mm A\")}}",
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "parseMode": "",
+        "replyMarkup": "",
+        "messageThreadId": "",
+        "replyToMessageId": "",
+        "disableNotification": false,
+        "disableWebPagePreview": true,
+        "replyMarkupAssembleType": "reply_markup_enter"
+      },
+      "metadata": {
+        "designer": {
+          "x": 536,
+          "y": -34
+        },
+        "restore": {
+          "expect": {
+            "parseMode": {
+              "label": "Empty"
+            },
+            "disableNotification": {
+              "mode": "chose"
+            },
+            "replyMarkupAssembleType": {
+              "label": "Enter the Reply Markup"
+            }
+          },
+          "parameters": {
+            "__IMTCONN__": "YOUR_MAKE_CONNECTION_ID"
+          }
+        },
+        "parameters": [
+          {
+            "name": "__IMTCONN__",
+            "type": "account:telegram",
+            "label": "Connection",
+            "required": true
+          }
+        ],
+        "expect": [
+          {
+            "name": "chatId",
+            "type": "text",
+            "label": "Chat ID",
+            "required": true
+          },
+          {
+            "name": "text",
+            "type": "text",
+            "label": "Text",
+            "required": true
+          },
+          {
+            "name": "messageThreadId",
+            "type": "number",
+            "label": "Message Thread ID"
+          },
+          {
+            "name": "parseMode",
+            "type": "select",
+            "label": "Parse Mode",
+            "validate": {
+              "enum": [
+                "Markdown",
+                "HTML"
+              ]
+            }
+          },
+          {
+            "name": "disableNotification",
+            "type": "boolean",
+            "label": "Disable Notifications"
+          },
+          {
+            "name": "disableWebPagePreview",
+            "type": "boolean",
+            "label": "Disable Link Previews"
+          },
+          {
+            "name": "replyToMessageId",
+            "type": "number",
+            "label": "Original Message ID"
+          },
+          {
+            "name": "replyMarkupAssembleType",
+            "type": "select",
+            "label": "Enter/Assemble the Reply Markup Field",
+            "validate": {
+              "enum": [
+                "reply_markup_enter",
+                "reply_markup_assemble"
+              ]
+            }
+          },
+          {
+            "name": "replyMarkup",
+            "type": "text",
+            "label": "Reply Markup"
+          }
+        ]
+      }
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "slots": null,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false,
+      "freshVariables": false
+    },
+    "designer": {
+      "orphans": []
+    },
+    "zone": "eu1.make.com",
+    "notes": []
+  }
+}
